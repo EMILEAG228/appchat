@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Uchat - Connexion</title>
+  <link rel="stylesheet" href="index.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+  <!-- ===== FOND ANIMÉ ===== -->
+  <div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="orb orb-4"></div>
+  </div>
+  <div class="bg-grid"></div>
+  <div class="bg-noise"></div>
+
+  <!-- ===== CONTENEUR CENTRAL ===== -->
+  <main class="auth-page">
+    <div class="auth-container">
+
+      <!-- En-tête avec logo + nom -->
+      <div class="auth-header">
+        <div class="auth-logo">
+          <img src="logo.png" alt="Logo Uchat" class="auth-logo-img">
+        </div>
+        <h2>Bienvenue sur <span class="gradient-text" data-app-name>Uchat</span></h2>
+        <p>Connecte-toi ou crée ton compte en quelques secondes.</p>
+      </div>
+
+      <!-- Onglets -->
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-tab="login">
+          <i class="fa-solid fa-right-to-bracket"></i> Connexion
+        </button>
+        <button class="auth-tab" data-tab="signup">
+          <i class="fa-solid fa-user-plus"></i> Inscription
+        </button>
+        <div class="auth-tab-slider"></div>
+      </div>
+
+      <!-- LOGIN -->
+      <form class="auth-form" id="form-login">
+        <div class="form-group">
+          <label>Pseudo</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-user"></i>
+            <input type="text" id="login-pseudo" placeholder="Votre pseudo" autocomplete="username" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Mot de passe</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-lock"></i>
+            <input type="password" id="login-password" placeholder="Votre mot de passe" autocomplete="current-password" required>
+            <button type="button" class="toggle-pwd" data-target="login-password">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+        </div>
+        <div class="form-error" id="login-error"></div>
+        <button type="submit" class="btn btn-primary btn-block btn-lg btn-glow">
+          <i class="fa-solid fa-right-to-bracket"></i> Se connecter
+        </button>
+        <p class="auth-switch">
+          Pas encore de compte ? <a href="#" data-switch="signup">Inscrivez-vous</a>
+        </p>
+      </form>
+
+      <!-- SIGNUP -->
+      <form class="auth-form hidden" id="form-signup">
+        <div class="form-group">
+          <label>Nom complet</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-id-card"></i>
+            <input type="text" id="signup-nom" placeholder="Votre nom complet" autocomplete="name" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Pseudo unique</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-at"></i>
+            <input type="text" id="signup-pseudo" placeholder="Ex: alex_92" autocomplete="username" required>
+          </div>
+          <small class="hint">3 à 20 caractères, sans espace.</small>
+        </div>
+        <div class="form-group">
+          <label>Mot de passe</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-lock"></i>
+            <input type="password" id="signup-password" placeholder="Minimum 4 caractères" autocomplete="new-password" required>
+            <button type="button" class="toggle-pwd" data-target="signup-password">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+        </div>
+        <div class="form-error" id="signup-error"></div>
+        <button type="submit" class="btn btn-primary btn-block btn-lg btn-glow">
+          <i class="fa-solid fa-user-plus"></i> S'inscrire
+        </button>
+        <p class="auth-switch">
+          Déjà inscrit ? <a href="#" data-switch="login">Connectez-vous</a>
+        </p>
+      </form>
+
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
+  <script src="index.js"></script>
+</body>
+</html>

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Uchat - Mon Profil</title>
+  <link rel="stylesheet" href="profil.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+  <!-- ===== FOND ANIMÉ ===== -->
+  <div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="orb orb-4"></div>
+  </div>
+  <div class="bg-grid"></div>
+  <div class="bg-noise"></div>
+
+  <!-- ===== HEADER ===== -->
+  <header class="topbar">
+    <button class="icon-btn" id="btn-back" title="Retour"><i class="fa-solid fa-arrow-left"></i></button>
+
+    <div class="topbar-center">
+      <div class="topbar-brand">
+        <img src="logo.png" alt="Logo Uchat" class="topbar-logo">
+        <span class="topbar-title">Mon Profil</span>
+      </div>
+      <div class="topbar-clock">
+        <span id="live-clock">00:00:00</span>
+        <span class="clock-sep">·</span>
+        <span id="live-date">—</span>
+      </div>
+    </div>
+
+    <button class="icon-btn danger" id="btn-logout" title="Déconnexion"><i class="fa-solid fa-right-from-bracket"></i></button>
+  </header>
+
+  <!-- ===== CONTENU ===== -->
+  <main class="container">
+
+    <!-- CARTE PROFIL -->
+    <div class="profile-card">
+      <div class="profile-cover"></div>
+
+      <div class="profile-header">
+        <div class="profile-avatar" id="profile-avatar"></div>
+        <div class="profile-header-info">
+          <div class="profile-name-row">
+            <h2 id="profile-name">Nom</h2>
+            <span id="profile-badge"></span>
+          </div>
+          <p class="profile-pseudo" id="profile-pseudo">@pseudo</p>
+          <button class="id-copy" id="btn-copy-id" title="Copier l'ID">
+            <i class="fa-solid fa-hashtag"></i>
+            <span id="profile-id">#ABC123</span>
+            <i class="fa-solid fa-copy"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="profile-stats">
+        <div class="p-stat">
+          <div class="p-stat-icon"><i class="fa-solid fa-calendar"></i></div>
+          <div>
+            <span class="p-stat-label">Inscrit le</span>
+            <span class="p-stat-value" id="profile-joined">-</span>
+          </div>
+        </div>
+        <div class="p-stat">
+          <div class="p-stat-icon"><i class="fa-solid fa-feather"></i></div>
+          <div>
+            <span class="p-stat-label">Mots restants aujourd'hui</span>
+            <span class="p-stat-value" id="profile-quota">10000 / 10000</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="profile-bio">
+        <h3><i class="fa-solid fa-quote-left"></i> Bio</h3>
+        <p id="profile-bio-text">Aucune bio renseignée.</p>
+      </div>
+    </div>
+
+    <!-- CARTE ÉDITION -->
+    <div class="edit-card">
+      <h2><i class="fa-solid fa-pen-to-square"></i> Modifier mon profil</h2>
+
+      <form id="form-edit">
+        <div class="form-group">
+          <label>Nom complet</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-id-card"></i>
+            <input type="text" id="edit-nom" placeholder="Votre nom">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Bio</label>
+          <div class="textarea-wrap">
+            <i class="fa-solid fa-quote-left"></i>
+            <textarea id="edit-bio" rows="3" placeholder="Parlez-nous de vous..."></textarea>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Photo de profil (lien URL uniquement)</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-image"></i>
+            <input type="url" id="edit-photo" placeholder="https://i.imgur.com/exemple.jpg">
+          </div>
+          <small class="hint">Collez le lien direct d'une image. Aucun upload autorisé.</small>
+        </div>
+
+        <div class="preview-box">
+          <span>Aperçu :</span>
+          <div id="photo-preview"></div>
+        </div>
+
+        <div class="form-error" id="edit-error"></div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" id="btn-cancel">Annuler</button>
+          <button type="submit" class="btn btn-primary">
+            <i class="fa-solid fa-floppy-disk"></i> Enregistrer
+          </button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <p>© 2024 Uchat - Tous droits réservés</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
+  <script src="profil.js"></script>
+
+  <!-- Script horloge temps réel -->
+  <script>
+    (function () {
+      const clockEl = document.getElementById("live-clock");
+      const dateEl = document.getElementById("live-date");
+      if (!clockEl || !dateEl) return;
+
+      const days = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
+      const months = [
+        "janvier", "février", "mars", "avril", "mai", "juin",
+        "juillet", "août", "septembre", "octobre", "novembre", "décembre"
+      ];
+
+      function updateClock() {
+        const now = new Date();
+        const h = String(now.getHours()).padStart(2, "0");
+        const m = String(now.getMinutes()).padStart(2, "0");
+        const s = String(now.getSeconds()).padStart(2, "0");
+        clockEl.textContent = `${h}:${m}:${s}`;
+
+        const dayName = days[now.getDay()];
+        const dayNum = now.getDate();
+        const monthName = months[now.getMonth()];
+        const year = now.getFullYear();
+        dateEl.textContent = `${dayName} ${dayNum} ${monthName} ${year}`;
+      }
+
+      updateClock();
+      setInterval(updateClock, 1000);
+    })();
+  </script>
+</body>
+</html>

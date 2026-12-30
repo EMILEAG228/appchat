@@ -1,0 +1,515 @@
+/* ============================================================
+   VARIABLES & RESET — Thème Uchat (Rouge / Or)
+   ============================================================ */
+:root {
+  --primary: #e11d48;
+  --secondary: #f59e0b;
+  --accent: #fb7185;
+  --bg: #0f0407;
+  --bg-2: #1a080d;
+  --bg-3: #2b0f16;
+  --card: rgba(255, 255, 255, 0.035);
+  --card-hover: rgba(255, 255, 255, 0.07);
+  --border: rgba(255, 215, 180, 0.10);
+  --border-hover: rgba(255, 215, 180, 0.22);
+  --text: #fdf6f0;
+  --text-dim: #d6b8b0;
+  --text-muted: #9c7570;
+  --danger: #ef4444;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --radius: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.6);
+  --shadow-glow: 0 0 60px rgba(225, 29, 72, 0.35);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* ============================================================
+   RESET STATIQUE — AUCUN SCROLL
+   ============================================================ */
+html, body {
+  height: 100%;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  position: relative;
+}
+
+h1, h2, h3, h4, .brand-name {
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  letter-spacing: -0.02em;
+}
+
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; }
+::selection { background: var(--primary); color: #fff; }
+
+/* ============================================================
+   FOND ANIMÉ — ORBS + GRID + NOISE
+   ============================================================ */
+.bg-orbs {
+  position: fixed;
+  inset: 0;
+  z-index: -3;
+  pointer-events: none;
+  overflow: hidden;
+}
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.5;
+  animation: orbFloat 20s ease-in-out infinite;
+}
+.orb-1 {
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, var(--primary), transparent 70%);
+  top: -10%; left: -5%;
+  animation-delay: 0s;
+}
+.orb-2 {
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, var(--secondary), transparent 70%);
+  top: 30%; right: -10%;
+  animation-delay: -5s;
+  opacity: 0.35;
+}
+.orb-3 {
+  width: 450px; height: 450px;
+  background: radial-gradient(circle, var(--accent), transparent 70%);
+  bottom: -10%; left: 30%;
+  animation-delay: -10s;
+  opacity: 0.3;
+}
+.orb-4 {
+  width: 350px; height: 350px;
+  background: radial-gradient(circle, #9f1239, transparent 70%);
+  top: 50%; left: 50%;
+  animation-delay: -15s;
+  opacity: 0.35;
+}
+@keyframes orbFloat {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(60px, -40px) scale(1.1); }
+  66% { transform: translate(-40px, 60px) scale(0.95); }
+}
+
+.bg-grid {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 215, 180, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 215, 180, 0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(ellipse at center, black 20%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse at center, black 20%, transparent 75%);
+}
+
+.bg-noise {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ============================================================
+   BOUTONS
+   ============================================================ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 22px;
+  border: none;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+  white-space: nowrap;
+  letter-spacing: -0.01em;
+}
+.btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent, rgba(255,255,255,0.25), transparent);
+  transform: translateX(-100%);
+  transition: transform 0.6s;
+}
+.btn:hover::before { transform: translateX(100%); }
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  color: #fff;
+  box-shadow: 0 8px 30px rgba(225, 29, 72, 0.4);
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 40px rgba(225, 29, 72, 0.6);
+}
+.btn-primary:active { transform: translateY(0); }
+
+.btn-glow { position: relative; }
+.btn-glow::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  opacity: 0;
+  z-index: -1;
+  filter: blur(12px);
+  transition: opacity 0.3s;
+}
+.btn-glow:hover::after { opacity: 0.7; }
+
+.btn-lg { padding: 15px 30px; font-size: 15px; }
+.btn-block { width: 100%; }
+
+/* ============================================================
+   PAGE AUTH — PLEIN ÉCRAN, SANS SCROLL
+   ============================================================ */
+.auth-page {
+  height: 100vh;
+  height: 100dvh;
+  width: 100vw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.auth-container {
+  width: 100%;
+  max-width: 440px;
+  padding: 36px 34px;
+  background: rgba(43, 15, 22, 0.65);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  backdrop-filter: blur(30px);
+  -webkit-backdrop-filter: blur(30px);
+  box-shadow: 0 30px 100px rgba(0, 0, 0, 0.7);
+  position: relative;
+  overflow: hidden;
+  animation: authIn 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+  max-height: calc(100dvh - 40px);
+}
+@keyframes authIn {
+  from { opacity: 0; transform: translateY(30px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.auth-container::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(245, 158, 11, 0.8), transparent);
+}
+
+/* ============================================================
+   EN-TÊTE AUTH
+   ============================================================ */
+.auth-header {
+  text-align: center;
+  margin-bottom: 22px;
+}
+.auth-logo {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 12px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-shadow: 0 10px 40px rgba(225, 29, 72, 0.45);
+  animation: logoFloat 3s ease-in-out infinite;
+}
+.auth-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 6px;
+}
+@keyframes logoFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+.auth-header h2 {
+  font-size: 21px;
+  font-weight: 700;
+  margin-bottom: 4px;
+  letter-spacing: -0.02em;
+}
+.auth-header p {
+  font-size: 12.5px;
+  color: var(--text-dim);
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 45%, var(--secondary) 100%);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: gradientShift 4s ease infinite;
+}
+@keyframes gradientShift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* ============================================================
+   ONGLETS AUTH — SLIDER ANIMÉ
+   ============================================================ */
+.auth-tabs {
+  display: flex;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 4px;
+  margin-bottom: 22px;
+  position: relative;
+}
+.auth-tab {
+  flex: 1;
+  padding: 10px;
+  background: transparent;
+  border: none;
+  color: var(--text-dim);
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: color 0.2s;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.auth-tab.active { color: #fff; }
+.auth-tab-slider {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  height: calc(100% - 8px);
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  border-radius: 10px;
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 16px rgba(225, 29, 72, 0.5);
+}
+.auth-tabs[data-active="signup"] .auth-tab-slider {
+  transform: translateX(100%);
+}
+
+/* ============================================================
+   FORMULAIRES AUTH
+   ============================================================ */
+.auth-form { animation: formIn 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+@keyframes formIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.form-group { margin-bottom: 14px; }
+.form-group label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.input-wrap > i {
+  position: absolute;
+  left: 15px;
+  color: var(--text-muted);
+  font-size: 14px;
+  pointer-events: none;
+  transition: color 0.2s;
+  z-index: 1;
+}
+.input-wrap input {
+  width: 100%;
+  padding: 12px 15px 12px 42px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+  font-size: 14px;
+  outline: none;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+.input-wrap input:focus {
+  border-color: var(--primary);
+  background: rgba(225, 29, 72, 0.06);
+  box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.18);
+}
+.input-wrap input:focus ~ i,
+.input-wrap:focus-within > i { color: var(--secondary); }
+.input-wrap input::placeholder { color: var(--text-muted); }
+
+.toggle-pwd {
+  position: absolute;
+  right: 10px;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+.toggle-pwd:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
+
+.hint {
+  display: block;
+  font-size: 10.5px;
+  color: var(--text-muted);
+  margin-top: 5px;
+  padding-left: 4px;
+}
+.form-error {
+  color: var(--danger);
+  font-size: 12.5px;
+  font-weight: 500;
+  min-height: 18px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.form-error:not(:empty)::before {
+  content: "\f071";
+  font-family: "Font Awesome 6 Free";
+  font-weight: 900;
+}
+
+.auth-switch {
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--text-dim);
+  margin-top: 14px;
+}
+.auth-switch a {
+  color: var(--secondary);
+  font-weight: 600;
+  transition: color 0.2s;
+}
+.auth-switch a:hover { color: var(--accent); }
+
+.hidden { display: none !important; }
+
+/* ============================================================
+   RESPONSIVE MOBILE — TOUT TIENT SANS SCROLL
+   ============================================================ */
+@media (max-width: 640px) {
+  .auth-page {
+    padding: 12px;
+    align-items: center;
+  }
+  .auth-container {
+    padding: 24px 20px;
+    border-radius: 24px;
+    max-width: 100%;
+    max-height: calc(100dvh - 24px);
+  }
+  .auth-logo {
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+    margin-bottom: 10px;
+  }
+  .auth-header { margin-bottom: 18px; }
+  .auth-header h2 { font-size: 18px; }
+  .auth-header p { font-size: 12px; }
+
+  .auth-tabs { margin-bottom: 18px; }
+  .auth-tab { font-size: 12px; padding: 9px 6px; }
+
+  .form-group { margin-bottom: 12px; }
+  .input-wrap input {
+    font-size: 16px; /* évite le zoom iOS */
+    padding: 11px 14px 11px 40px;
+  }
+  .btn-lg { padding: 13px 22px; font-size: 14px; }
+  .auth-switch { font-size: 12px; margin-top: 12px; }
+}
+
+/* ============================================================
+   TRÈS PETITS ÉCRANS — HAUTEUR RÉDUITE
+   ============================================================ */
+@media (max-height: 700px) {
+  .auth-container { padding: 24px 26px; }
+  .auth-logo { width: 50px; height: 50px; margin-bottom: 8px; }
+  .auth-header { margin-bottom: 16px; }
+  .auth-header h2 { font-size: 18px; }
+  .auth-tabs { margin-bottom: 16px; }
+  .form-group { margin-bottom: 11px; }
+  .input-wrap input { padding: 11px 14px 11px 40px; }
+  .auth-switch { margin-top: 12px; }
+}
+
+@media (max-height: 600px) {
+  .auth-container { padding: 20px 22px; }
+  .auth-logo { width: 44px; height: 44px; }
+  .auth-header h2 { font-size: 17px; }
+  .auth-header p { display: none; }
+  .form-group { margin-bottom: 9px; }
+  .form-error { min-height: 14px; margin-bottom: 6px; }
+  .auth-switch { margin-top: 10px; }
+}
+
+@media (max-width: 380px) {
+  .auth-container { padding: 20px 16px; border-radius: 20px; }
+  .auth-header h2 { font-size: 16px; }
+  .auth-logo { width: 46px; height: 46px; }
+}
+
+/* ============================================================
+   ACCESSIBILITÉ — Réduction des animations
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
