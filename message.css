@@ -1142,5 +1142,110 @@ img.avatar-img, .avatar-wrap img {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+     /* ============================================================
+   CORRECTION iOS — hauteur dynamique réelle
+   ============================================================ */
+:root {
+  --app-height: 100vh; /* fallback si JS désactivé */
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+}
+
+.app {
+  height: var(--app-height) !important;
+  height: 100dvh; /* fallback moderne */
+  max-height: var(--app-height);
+  overflow: hidden;
+}
+
+.sidebar,
+.chat-area {
+  height: var(--app-height) !important;
+  max-height: var(--app-height);
+  overflow: hidden;
+}
+
+.chat-view {
+  height: 100% !important;
+  max-height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.messages {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.composer {
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 10;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  background: rgba(26, 8, 13, 0.95);
+  backdrop-filter: blur(20px);
+}
+
+/* Sur iPhone, on s'assure que le textarea ne dépasse pas */
+.composer textarea {
+  font-size: 16px; /* empêche le zoom automatique iOS */
+  max-height: 100px;
+}
+
+/* Mobile : chat-area et sidebar prennent toute la hauteur visible */
+@media (max-width: 860px) {
+  .sidebar {
+    position: absolute;
+    inset: 0;
+    height: var(--app-height) !important;
+    z-index: 10;
+  }
+
+  .chat-area {
+    position: absolute;
+    inset: 0;
+    height: var(--app-height) !important;
+    z-index: 20;
+    display: none;
+  }
+
+  body.chat-open .chat-area {
+    display: flex;
+  }
+  body.chat-open .sidebar {
+    display: none;
+  }
+
+  body:has(.chat-view:not(.hidden)) .chat-area {
+    display: flex;
+  }
+  body:has(.chat-view:not(.hidden)) .sidebar {
+    display: none;
+  }
+
+  .empty-chat {
+    display: none;
+  }
+
+  .mobile-only {
+    display: flex;
+  }
+
+  .chat-view {
+    height: 100% !important;
+    min-height: 0;
+  }
+
+  .composer {
+    padding: 10px 12px;
+    padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+}
   }
 }
