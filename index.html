@@ -2,12 +2,12 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Uchat - Connexion</title>
-  <link rel="stylesheet" href="index.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Uchat - Messagerie</title>
+  <link rel="stylesheet" href="message.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 <body>
@@ -22,99 +22,273 @@
   <div class="bg-grid"></div>
   <div class="bg-noise"></div>
 
-  <!-- ===== CONTENEUR CENTRAL ===== -->
-  <main class="auth-page">
-    <div class="auth-container">
+  <div class="app">
+    <!-- ============ SIDEBAR ============ -->
+    <aside class="sidebar" id="sidebar">
 
-      <!-- En-tête avec logo + nom -->
-      <div class="auth-header">
-        <div class="auth-logo">
-          <img src="logo.png" alt="Logo Uchat" class="auth-logo-img">
-        </div>
-        <h2>Bienvenue sur <span class="gradient-text" data-app-name>Uchat</span></h2>
-        <p>Connecte-toi ou crée ton compte en quelques secondes.</p>
+      <!-- Horloge & Date -->
+      <div class="clock-widget">
+        <div class="clock-time" id="live-clock">00:00:00</div>
+        <div class="clock-date" id="live-date">—</div>
       </div>
 
-      <!-- Onglets -->
-      <div class="auth-tabs">
-        <button class="auth-tab active" data-tab="login">
-          <i class="fa-solid fa-right-to-bracket"></i> Connexion
-        </button>
-        <button class="auth-tab" data-tab="signup">
-          <i class="fa-solid fa-user-plus"></i> Inscription
-        </button>
-        <div class="auth-tab-slider"></div>
+      <!-- Mon profil -->
+      <div class="my-profile">
+        <div class="my-profile-info">
+          <div id="my-avatar"></div>
+          <div class="my-profile-text">
+            <div class="my-name-row">
+              <span id="my-name">...</span>
+              <span id="my-badge"></span>
+            </div>
+            <div class="my-pseudo-row">
+              <span id="my-pseudo">@...</span>
+              <span id="my-public-id" class="id-tag">#...</span>
+            </div>
+          </div>
+        </div>
+        <div class="my-profile-actions">
+          <button class="icon-btn" id="btn-profile" title="Mon profil"><i class="fa-solid fa-user"></i></button>
+          <button class="icon-btn danger" id="btn-logout" title="Déconnexion"><i class="fa-solid fa-right-from-bracket"></i></button>
+        </div>
       </div>
 
-      <!-- LOGIN -->
-      <form class="auth-form" id="form-login">
-        <div class="form-group">
-          <label>Pseudo</label>
-          <div class="input-wrap">
-            <i class="fa-solid fa-user"></i>
-            <input type="text" id="login-pseudo" placeholder="Votre pseudo" autocomplete="username" required>
-          </div>
+      <!-- Quota mots -->
+      <div class="quota-box">
+        <div class="quota-label">
+          <span>Mots restants aujourd'hui</span>
+          <span id="quota-text">10000 / 10000</span>
         </div>
-        <div class="form-group">
-          <label>Mot de passe</label>
-          <div class="input-wrap">
-            <i class="fa-solid fa-lock"></i>
-            <input type="password" id="login-password" placeholder="Votre mot de passe" autocomplete="current-password" required>
-            <button type="button" class="toggle-pwd" data-target="login-password">
-              <i class="fa-solid fa-eye"></i>
-            </button>
-          </div>
-        </div>
-        <div class="form-error" id="login-error"></div>
-        <button type="submit" class="btn btn-primary btn-block btn-lg btn-glow">
-          <i class="fa-solid fa-right-to-bracket"></i> Se connecter
-        </button>
-        <p class="auth-switch">
-          Pas encore de compte ? <a href="#" data-switch="signup">Inscrivez-vous</a>
-        </p>
-      </form>
+        <div class="quota-bar"><div class="quota-fill" id="quota-fill"></div></div>
+      </div>
 
-      <!-- SIGNUP -->
-      <form class="auth-form hidden" id="form-signup">
-        <div class="form-group">
-          <label>Nom complet</label>
-          <div class="input-wrap">
-            <i class="fa-solid fa-id-card"></i>
-            <input type="text" id="signup-nom" placeholder="Votre nom complet" autocomplete="name" required>
-          </div>
-        </div>
-        <div class="form-group">
-          <label>Pseudo unique</label>
-          <div class="input-wrap">
-            <i class="fa-solid fa-at"></i>
-            <input type="text" id="signup-pseudo" placeholder="Ex: alex_92" autocomplete="username" required>
-          </div>
-          <small class="hint">3 à 20 caractères, sans espace.</small>
-        </div>
-        <div class="form-group">
-          <label>Mot de passe</label>
-          <div class="input-wrap">
-            <i class="fa-solid fa-lock"></i>
-            <input type="password" id="signup-password" placeholder="Minimum 4 caractères" autocomplete="new-password" required>
-            <button type="button" class="toggle-pwd" data-target="signup-password">
-              <i class="fa-solid fa-eye"></i>
-            </button>
-          </div>
-        </div>
-        <div class="form-error" id="signup-error"></div>
-        <button type="submit" class="btn btn-primary btn-block btn-lg btn-glow">
-          <i class="fa-solid fa-user-plus"></i> S'inscrire
-        </button>
-        <p class="auth-switch">
-          Déjà inscrit ? <a href="#" data-switch="login">Connectez-vous</a>
-        </p>
-      </form>
+      <!-- Recherche -->
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="search-input" placeholder="Rechercher par pseudo ou ID (#ABC123)">
+        <button class="icon-btn" id="btn-clear-search" style="display:none;"><i class="fa-solid fa-xmark"></i></button>
+      </div>
 
+      <!-- Résultats de recherche -->
+      <div class="search-results hidden" id="search-results"></div>
+
+      <!-- Tabs -->
+      <div class="sidebar-tabs">
+        <button class="s-tab active" data-panel="friends">Amis</button>
+        <button class="s-tab" data-panel="requests">Invitations <span class="count-badge hidden" id="req-count">0</span></button>
+        <button class="s-tab" data-panel="sent">Envoyées</button>
+      </div>
+
+      <!-- Panneau Amis -->
+      <div class="panel" id="panel-friends">
+        <div id="friends-list" class="list-container"></div>
+      </div>
+
+      <!-- Panneau Invitations reçues -->
+      <div class="panel hidden" id="panel-requests">
+        <div id="requests-list" class="list-container"></div>
+      </div>
+
+      <!-- Panneau Invitations envoyées -->
+      <div class="panel hidden" id="panel-sent">
+        <div id="sent-list" class="list-container"></div>
+      </div>
+    </aside>
+
+    <!-- ============ CHAT PRINCIPAL ============ -->
+    <main class="chat-area" id="chat-area">
+      <!-- Écran vide -->
+      <div class="empty-chat" id="empty-chat">
+        <div class="empty-icon"><i class="fa-solid fa-comments"></i></div>
+        <h2>Bienvenue sur <span class="gradient-text">Uchat</span></h2>
+        <p>Sélectionnez un ami dans la liste pour commencer à discuter.</p>
+      </div>
+
+      <!-- Discussion active -->
+      <div class="chat-view hidden" id="chat-view">
+        <div class="chat-header">
+          <button class="icon-btn mobile-only" id="btn-back" type="button" aria-label="Retour à la liste"><i class="fa-solid fa-arrow-left"></i></button>
+          <div class="chat-header-user">
+            <div id="chat-avatar"></div>
+            <div class="chat-header-text">
+              <div class="chat-name-row">
+                <span id="chat-name">Nom</span>
+                <span id="chat-badge"></span>
+              </div>
+              <div class="chat-status" id="chat-status">Hors ligne</div>
+            </div>
+          </div>
+          <div class="chat-header-actions">
+            <button class="icon-btn" id="btn-call-audio" title="Appel vocal"><i class="fa-solid fa-phone"></i></button>
+            <button class="icon-btn" id="btn-call-video" title="Appel vidéo"><i class="fa-solid fa-video"></i></button>
+          </div>
+        </div>
+
+        <div class="messages" id="messages"></div>
+
+        <div class="composer">
+          <textarea id="message-input" placeholder="Écrivez votre message..." rows="1"></textarea>
+          <button class="send-btn" id="btn-send"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ============ ÉCRAN D'APPEL ENTRANT (caché par défaut) ============ -->
+  <div class="call-overlay hidden" id="incoming-call" style="display:none;">
+    <div class="call-card">
+      <div class="call-avatar" id="incoming-avatar"></div>
+      <div class="call-info">
+        <div class="call-name-row">
+          <h2 id="incoming-name">Nom</h2>
+          <span id="incoming-badge"></span>
+        </div>
+        <p id="incoming-pseudo">@pseudo</p>
+        <p class="call-type" id="incoming-type">Appel vidéo entrant...</p>
+      </div>
+      <div class="call-actions">
+        <button class="call-btn refuse" id="btn-refuse-call"><i class="fa-solid fa-phone-slash"></i></button>
+        <button class="call-btn accept" id="btn-accept-call"><i class="fa-solid fa-phone"></i></button>
+      </div>
     </div>
-  </main>
+  </div>
 
+  <!-- ============ ÉCRAN D'APPEL ACTIF (caché par défaut) ============ -->
+  <div class="call-overlay hidden" id="active-call" style="display:none;">
+    <div class="call-screen">
+      <video id="remote-video" autoplay playsinline></video>
+      <video id="local-video" autoplay playsinline muted></video>
+      <div class="audio-call-view" id="audio-call-view">
+        <div class="call-avatar" id="active-avatar"></div>
+        <h2 id="active-name">Nom</h2>
+        <p id="active-pseudo">@pseudo</p>
+        <p class="call-duration" id="call-duration">00:00</p>
+      </div>
+      <div class="call-controls">
+        <button class="ctrl-btn" id="btn-toggle-mic" title="Micro"><i class="fa-solid fa-microphone"></i></button>
+        <button class="ctrl-btn" id="btn-toggle-cam" title="Caméra"><i class="fa-solid fa-video"></i></button>
+        <button class="ctrl-btn hangup" id="btn-hangup" title="Raccrocher"><i class="fa-solid fa-phone-slash"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SCRIPTS ============ -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js"></script>
-  <script src="index.js"></script>
+  <script src="message.js"></script>
+
+  <!-- ============================================================
+       HORLOGE TEMPS RÉEL
+       ============================================================ -->
+  <script>
+    (function () {
+      const clockEl = document.getElementById("live-clock");
+      const dateEl = document.getElementById("live-date");
+      if (!clockEl || !dateEl) return;
+
+      const days = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
+      const months = [
+        "janvier", "février", "mars", "avril", "mai", "juin",
+        "juillet", "août", "septembre", "octobre", "novembre", "décembre"
+      ];
+
+      function updateClock() {
+        const now = new Date();
+        const h = String(now.getHours()).padStart(2, "0");
+        const m = String(now.getMinutes()).padStart(2, "0");
+        const s = String(now.getSeconds()).padStart(2, "0");
+        clockEl.textContent = `${h}:${m}:${s}`;
+
+        const dayName = days[now.getDay()];
+        const dayNum = now.getDate();
+        const monthName = months[now.getMonth()];
+        const year = now.getFullYear();
+        dateEl.textContent = `${dayName} ${dayNum} ${monthName} ${year}`;
+      }
+
+      updateClock();
+      setInterval(updateClock, 1000);
+    })();
+  </script>
+
+  <!-- ============================================================
+       CORRECTION BOUTON RETOUR MOBILE — AUTONOME
+       Fonctionne même si message.js ne gère pas le retour.
+       ============================================================ -->
+  <script>
+    (function () {
+      const btnBack   = document.getElementById("btn-back");
+      const chatView  = document.getElementById("chat-view");
+      const emptyChat = document.getElementById("empty-chat");
+      const chatArea  = document.getElementById("chat-area");
+      const sidebar   = document.getElementById("sidebar");
+
+      if (!btnBack) return;
+
+      let lastAction = 0; // anti double-déclenchement (click + touchend)
+
+      function goBackToList(e) {
+        if (e) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+
+        const now = Date.now();
+        if (now - lastAction < 300) return; // ignore si déjà déclenché récemment
+        lastAction = now;
+
+        // 1. Retirer la classe chat-open (utilisée par message.js)
+        document.body.classList.remove("chat-open");
+
+        // 2. Masquer la vue chat, afficher l'écran vide
+        if (chatView)  chatView.classList.add("hidden");
+        if (emptyChat) emptyChat.classList.remove("hidden");
+
+        // 3. Forcer l'affichage de la sidebar et masquer le chat-area sur mobile
+        if (sidebar) {
+          sidebar.classList.remove("hidden-mobile");
+          sidebar.style.display = "";
+        }
+        if (chatArea) {
+          chatArea.classList.add("hidden-mobile");
+        }
+
+        // 4. Nettoyer l'état éventuel de message.js
+        try {
+          if (typeof window.closeChat === "function") window.closeChat();
+        } catch (err) { /* ignore */ }
+        window.currentFriend = null;
+
+        // 5. Retirer les classes actives de la liste d'amis
+        document.querySelectorAll(".list-item.active").forEach(el => {
+          el.classList.remove("active");
+        });
+
+        // 6. Remettre le scroll en haut de la liste
+        if (sidebar) sidebar.scrollTop = 0;
+      }
+
+      // Écoute le clic en phase de capture (passe avant message.js)
+      btnBack.addEventListener("click", goBackToList, true);
+
+      // Support tactile (mobile)
+      btnBack.addEventListener("touchend", goBackToList, { passive: false, capture: true });
+
+      // Sécurité : si le bouton est recréé dynamiquement, on réattache
+      const observer = new MutationObserver(() => {
+        const btn = document.getElementById("btn-back");
+        if (btn && !btn.dataset.backBound) {
+          btn.dataset.backBound = "1";
+          btn.addEventListener("click", goBackToList, true);
+          btn.addEventListener("touchend", goBackToList, { passive: false, capture: true });
+        }
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+
+      // Marquer le bouton existant comme déjà lié
+      btnBack.dataset.backBound = "1";
+    })();
+  </script>
+
 </body>
 </html>
