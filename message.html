@@ -207,5 +207,37 @@
       setInterval(updateClock, 1000);
     })();
   </script>
+    <script>
+    (function () {
+      function setAppHeight() {
+        // visualViewport.height = hauteur réellement visible (clavier exclu)
+        const vv = window.visualViewport;
+        const height = vv ? vv.height : window.innerHeight;
+        document.documentElement.style.setProperty("--app-height", height + "px");
+      }
+
+      setAppHeight();
+
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", setAppHeight);
+        window.visualViewport.addEventListener("scroll", setAppHeight);
+      }
+      window.addEventListener("resize", setAppHeight);
+      window.addEventListener("orientationchange", () => {
+        setTimeout(setAppHeight, 200);
+      });
+
+      // Quand le textarea reçoit le focus (clavier ouvert), on force le scroll
+      // du composer dans la zone visible
+      document.addEventListener("focusin", (e) => {
+        if (e.target && e.target.id === "message-input") {
+          setTimeout(() => {
+            const composer = document.querySelector(".composer");
+            if (composer) composer.scrollIntoView({ block: "end", behavior: "smooth" });
+          }, 300);
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
