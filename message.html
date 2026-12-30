@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Uchat - Messagerie</title>
   <link rel="stylesheet" href="message.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -107,7 +107,7 @@
       <!-- Discussion active -->
       <div class="chat-view hidden" id="chat-view">
         <div class="chat-header">
-          <button class="icon-btn mobile-only" id="btn-back"><i class="fa-solid fa-arrow-left"></i></button>
+          <button class="icon-btn mobile-only" id="btn-back" type="button" aria-label="Retour à la liste"><i class="fa-solid fa-arrow-left"></i></button>
           <div class="chat-header-user">
             <div id="chat-avatar"></div>
             <div class="chat-header-text">
@@ -172,11 +172,14 @@
     </div>
   </div>
 
+  <!-- ============ SCRIPTS ============ -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js"></script>
   <script src="message.js"></script>
 
-  <!-- Script horloge temps réel -->
+  <!-- ============================================================
+       HORLOGE TEMPS RÉEL
+       ============================================================ -->
   <script>
     (function () {
       const clockEl = document.getElementById("live-clock");
@@ -207,37 +210,85 @@
       setInterval(updateClock, 1000);
     })();
   </script>
-    <script>
+
+  <!-- ============================================================
+       CORRECTION BOUTON RETOUR MOBILE — AUTONOME
+       Fonctionne même si message.js ne gère pas le retour.
+       ============================================================ -->
+  <script>
     (function () {
-      function setAppHeight() {
-        // visualViewport.height = hauteur réellement visible (clavier exclu)
-        const vv = window.visualViewport;
-        const height = vv ? vv.height : window.innerHeight;
-        document.documentElement.style.setProperty("--app-height", height + "px");
+      const btnBack   = document.getElementById("btn-back");
+      const chatView  = document.getElementById("chat-view");
+      const emptyChat = document.getElementById("empty-chat");
+      const chatArea  = document.getElementById("chat-area");
+      const sidebar   = document.getElementById("sidebar");
+
+      if (!btnBack) return;
+
+      let lastAction = 0; // anti double-déclenchement (click + touchend)
+
+      function goBackToList(e) {
+        if (e) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+
+        const now = Date.now();
+        if (now - lastAction < 300) return; // ignore si déjà déclenché récemment
+        lastAction = now;
+
+        // 1. Retirer la classe chat-open (utilisée par message.js)
+        document.body.classList.remove("chat-open");
+
+        // 2. Masquer la vue chat, afficher l'écran vide
+        if (chatView)  chatView.classList.add("hidden");
+        if (emptyChat) emptyChat.classList.remove("hidden");
+
+        // 3. Forcer l'affichage de la sidebar et masquer le chat-area sur mobile
+        if (sidebar) {
+          sidebar.classList.remove("hidden-mobile");
+          sidebar.style.display = "";
+        }
+        if (chatArea) {
+          chatArea.classList.add("hidden-mobile");
+        }
+
+        // 4. Nettoyer l'état éventuel de message.js
+        try {
+          if (typeof window.closeChat === "function") window.closeChat();
+        } catch (err) { /* ignore */ }
+        window.currentFriend = null;
+
+        // 5. Retirer les classes actives de la liste d'amis
+        document.querySelectorAll(".list-item.active").forEach(el => {
+          el.classList.remove("active");
+        });
+
+        // 6. Remettre le scroll en haut de la liste
+        if (sidebar) sidebar.scrollTop = 0;
       }
 
-      setAppHeight();
+      // Écoute le clic en phase de capture (passe avant message.js)
+      btnBack.addEventListener("click", goBackToList, true);
 
-      if (window.visualViewport) {
-        window.visualViewport.addEventListener("resize", setAppHeight);
-        window.visualViewport.addEventListener("scroll", setAppHeight);
-      }
-      window.addEventListener("resize", setAppHeight);
-      window.addEventListener("orientationchange", () => {
-        setTimeout(setAppHeight, 200);
-      });
+      // Support tactile (mobile)
+      btnBack.addEventListener("touchend", goBackToList, { passive: false, capture: true });
 
-      // Quand le textarea reçoit le focus (clavier ouvert), on force le scroll
-      // du composer dans la zone visible
-      document.addEventListener("focusin", (e) => {
-        if (e.target && e.target.id === "message-input") {
-          setTimeout(() => {
-            const composer = document.querySelector(".composer");
-            if (composer) composer.scrollIntoView({ block: "end", behavior: "smooth" });
-          }, 300);
+      // Sécurité : si le bouton est recréé dynamiquement, on réattache
+      const observer = new MutationObserver(() => {
+        const btn = document.getElementById("btn-back");
+        if (btn && !btn.dataset.backBound) {
+          btn.dataset.backBound = "1";
+          btn.addEventListener("click", goBackToList, true);
+          btn.addEventListener("touchend", goBackToList, { passive: false, capture: true });
         }
       });
+      observer.observe(document.body, { childList: true, subtree: true });
+
+      // Marquer le bouton existant comme déjà lié
+      btnBack.dataset.backBound = "1";
     })();
   </script>
+
 </body>
 </html>
