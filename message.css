@@ -113,14 +113,16 @@ h1, h2, h3, h4 { font-family: 'Space Grotesk', 'Inter', sans-serif; letter-spaci
 }
 
 /* ============================================================
-   LAYOUT
+   LAYOUT — HAUTEUR DYNAMIQUE (dvh) POUR MOBILE
    ============================================================ */
 .app {
   display: flex;
   height: 100vh;
+  height: 100dvh;
   width: 100vw;
   position: relative;
   z-index: 1;
+  overflow: hidden;
 }
 
 .sidebar {
@@ -133,6 +135,7 @@ h1, h2, h3, h4 { font-family: 'Space Grotesk', 'Inter', sans-serif; letter-spaci
   display: flex;
   flex-direction: column;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
   box-shadow: 8px 0 40px rgba(0, 0, 0, 0.4);
   position: relative;
@@ -150,6 +153,8 @@ h1, h2, h3, h4 { font-family: 'Space Grotesk', 'Inter', sans-serif; letter-spaci
   display: flex;
   flex-direction: column;
   height: 100vh;
+  height: 100dvh;
+  min-height: 0;
   overflow: hidden;
   background: rgba(15, 4, 7, 0.55);
   position: relative;
@@ -167,6 +172,7 @@ h1, h2, h3, h4 { font-family: 'Space Grotesk', 'Inter', sans-serif; letter-spaci
     rgba(0, 0, 0, 0.15);
   position: relative;
   overflow: hidden;
+  flex-shrink: 0;
 }
 .clock-widget::after {
   content: "";
@@ -213,6 +219,7 @@ h1, h2, h3, h4 { font-family: 'Space Grotesk', 'Inter', sans-serif; letter-spaci
   justify-content: space-between;
   border-bottom: 1px solid var(--border);
   background: rgba(255, 255, 255, 0.015);
+  flex-shrink: 0;
 }
 .my-profile-info { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .my-profile-text { min-width: 0; }
@@ -257,6 +264,7 @@ h1, h2, h3, h4 { font-family: 'Space Grotesk', 'Inter', sans-serif; letter-spaci
   justify-content: center;
   transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   font-size: 14px;
+  flex-shrink: 0;
 }
 .icon-btn:hover {
   background: var(--card-hover);
@@ -277,6 +285,7 @@ h1, h2, h3, h4 { font-family: 'Space Grotesk', 'Inter', sans-serif; letter-spaci
 .quota-box {
   padding: 12px 16px;
   border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
 }
 .quota-label {
   display: flex;
@@ -313,6 +322,7 @@ h1, h2, h3, h4 { font-family: 'Space Grotesk', 'Inter', sans-serif; letter-spaci
   align-items: center;
   gap: 8px;
   position: relative;
+  flex-shrink: 0;
 }
 .search-box > i {
   position: absolute;
@@ -351,6 +361,7 @@ h1, h2, h3, h4 { font-family: 'Space Grotesk', 'Inter', sans-serif; letter-spaci
   border-radius: 12px;
   padding: 8px;
   backdrop-filter: blur(12px);
+  flex-shrink: 0;
 }
 .search-result-item {
   display: flex;
@@ -395,6 +406,7 @@ h1, h2, h3, h4 { font-family: 'Space Grotesk', 'Inter', sans-serif; letter-spaci
   padding: 0 16px;
   gap: 4px;
   border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
 }
 .s-tab {
   flex: 1;
@@ -430,7 +442,7 @@ h1, h2, h3, h4 { font-family: 'Space Grotesk', 'Inter', sans-serif; letter-spaci
 /* ============================================================
    PANELS & LISTES
    ============================================================ */
-.panel { flex: 1; overflow-y: auto; padding: 8px; }
+.panel { flex: 1; overflow-y: auto; padding: 8px; min-height: 0; }
 .list-container { display: flex; flex-direction: column; gap: 2px; }
 
 .list-empty {
@@ -632,7 +644,14 @@ img.avatar-img, .avatar-wrap img {
 /* ============================================================
    CHAT VIEW — ACTIF
    ============================================================ */
-.chat-view { flex: 1; display: flex; flex-direction: column; height: 100vh; }
+.chat-view {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
 
 .chat-header {
   display: flex;
@@ -645,6 +664,7 @@ img.avatar-img, .avatar-wrap img {
   -webkit-backdrop-filter: blur(20px);
   position: relative;
   z-index: 2;
+  flex-shrink: 0;
 }
 .chat-header::after {
   content: "";
@@ -695,6 +715,8 @@ img.avatar-img, .avatar-wrap img {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-height: 0;
+  -webkit-overflow-scrolling: touch;
   background:
     radial-gradient(circle at 20% 10%, rgba(225, 29, 72, 0.06), transparent 50%),
     radial-gradient(circle at 80% 90%, rgba(245, 158, 11, 0.05), transparent 50%);
@@ -750,22 +772,27 @@ img.avatar-img, .avatar-wrap img {
 .msg-read.read { color: #38bdf8; }
 
 /* ============================================================
-   COMPOSER
+   COMPOSER — TOUJOURS VISIBLE EN BAS
    ============================================================ */
 .composer {
   display: flex;
   align-items: flex-end;
   gap: 10px;
   padding: 14px 20px;
+  padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--border);
-  background: rgba(26, 8, 13, 0.75);
+  background: rgba(26, 8, 13, 0.85);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
+  flex-shrink: 0;
+  position: relative;
+  z-index: 5;
 }
 .composer textarea {
   flex: 1;
   resize: none;
   max-height: 120px;
+  min-height: 44px;
   padding: 12px 18px;
   background: rgba(0, 0, 0, 0.4);
   border: 1px solid var(--border);
@@ -830,6 +857,7 @@ img.avatar-img, .avatar-wrap img {
   padding: 40px;
   text-align: center;
   width: 340px;
+  max-width: calc(100vw - 32px);
   box-shadow: 0 30px 100px rgba(0, 0, 0, 0.7), 0 0 80px rgba(225, 29, 72, 0.25);
   animation: scaleIn 0.35s cubic-bezier(0.4, 0, 0.2, 1);
   position: relative;
@@ -1033,6 +1061,7 @@ img.avatar-img, .avatar-wrap img {
     inset: 0;
     z-index: 10;
     display: flex;
+    height: 100dvh;
   }
 
   /* --- Chat AREA caché par défaut sur mobile --- */
@@ -1041,6 +1070,7 @@ img.avatar-img, .avatar-wrap img {
     inset: 0;
     z-index: 20;
     display: none;
+    height: 100dvh;
   }
 
   /* --- Quand un chat est ouvert (classe ajoutée par JS) --- */
@@ -1067,11 +1097,19 @@ img.avatar-img, .avatar-wrap img {
   /* --- Bouton retour visible sur mobile --- */
   .mobile-only { display: flex; }
 
+  /* --- Chat view prend toute la hauteur disponible --- */
+  .chat-view {
+    height: 100%;
+    min-height: 0;
+  }
+
   /* --- Ajustements de tailles --- */
-  .chat-view { height: 100vh; }
   .msg-bubble { max-width: 82%; }
   #local-video { width: 100px; height: 140px; bottom: 100px; right: 14px; }
-  .composer { padding: 10px 14px; }
+  .composer {
+    padding: 10px 14px;
+    padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  }
   .messages { padding: 14px; }
   .chat-header { padding: 12px 14px; }
   .clock-time { font-size: 28px; }
@@ -1108,7 +1146,7 @@ img.avatar-img, .avatar-wrap img {
   .icon-btn { width: 34px; height: 34px; font-size: 13px; }
 
   .msg-bubble { font-size: 13px; padding: 9px 13px; max-width: 85%; }
-  .composer textarea { font-size: 13px; padding: 10px 14px; }
+  .composer textarea { font-size: 16px; padding: 10px 14px; min-height: 42px; }
   .send-btn { width: 42px; height: 42px; font-size: 15px; }
 
   .call-card { padding: 30px 24px; width: calc(100vw - 40px); max-width: 340px; }
@@ -1142,110 +1180,5 @@ img.avatar-img, .avatar-wrap img {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-     /* ============================================================
-   CORRECTION iOS — hauteur dynamique réelle
-   ============================================================ */
-:root {
-  --app-height: 100vh; /* fallback si JS désactivé */
-}
-
-html, body {
-  height: 100%;
-  overflow: hidden;
-}
-
-.app {
-  height: var(--app-height) !important;
-  height: 100dvh; /* fallback moderne */
-  max-height: var(--app-height);
-  overflow: hidden;
-}
-
-.sidebar,
-.chat-area {
-  height: var(--app-height) !important;
-  max-height: var(--app-height);
-  overflow: hidden;
-}
-
-.chat-view {
-  height: 100% !important;
-  max-height: 100%;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.messages {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-}
-
-.composer {
-  flex: 0 0 auto;
-  position: relative;
-  z-index: 10;
-  padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-  background: rgba(26, 8, 13, 0.95);
-  backdrop-filter: blur(20px);
-}
-
-/* Sur iPhone, on s'assure que le textarea ne dépasse pas */
-.composer textarea {
-  font-size: 16px; /* empêche le zoom automatique iOS */
-  max-height: 100px;
-}
-
-/* Mobile : chat-area et sidebar prennent toute la hauteur visible */
-@media (max-width: 860px) {
-  .sidebar {
-    position: absolute;
-    inset: 0;
-    height: var(--app-height) !important;
-    z-index: 10;
-  }
-
-  .chat-area {
-    position: absolute;
-    inset: 0;
-    height: var(--app-height) !important;
-    z-index: 20;
-    display: none;
-  }
-
-  body.chat-open .chat-area {
-    display: flex;
-  }
-  body.chat-open .sidebar {
-    display: none;
-  }
-
-  body:has(.chat-view:not(.hidden)) .chat-area {
-    display: flex;
-  }
-  body:has(.chat-view:not(.hidden)) .sidebar {
-    display: none;
-  }
-
-  .empty-chat {
-    display: none;
-  }
-
-  .mobile-only {
-    display: flex;
-  }
-
-  .chat-view {
-    height: 100% !important;
-    min-height: 0;
-  }
-
-  .composer {
-    padding: 10px 12px;
-    padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
-  }
-}
   }
 }
