@@ -2,8 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Uchat - Messagerie</title>
   <link rel="stylesheet" href="message.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -23,14 +22,17 @@
   <div class="bg-grid"></div>
   <div class="bg-noise"></div>
 
-  <div class="app" id="app">
+  <div class="app">
     <!-- ============ SIDEBAR ============ -->
     <aside class="sidebar" id="sidebar">
+
+      <!-- Horloge & Date -->
       <div class="clock-widget">
         <div class="clock-time" id="live-clock">00:00:00</div>
         <div class="clock-date" id="live-date">—</div>
       </div>
 
+      <!-- Mon profil -->
       <div class="my-profile">
         <div class="my-profile-info">
           <div id="my-avatar"></div>
@@ -51,6 +53,7 @@
         </div>
       </div>
 
+      <!-- Quota mots -->
       <div class="quota-box">
         <div class="quota-label">
           <span>Mots restants aujourd'hui</span>
@@ -59,26 +62,34 @@
         <div class="quota-bar"><div class="quota-fill" id="quota-fill"></div></div>
       </div>
 
+      <!-- Recherche -->
       <div class="search-box">
         <i class="fa-solid fa-magnifying-glass"></i>
         <input type="text" id="search-input" placeholder="Rechercher par pseudo ou ID (#ABC123)">
         <button class="icon-btn" id="btn-clear-search" style="display:none;"><i class="fa-solid fa-xmark"></i></button>
       </div>
 
+      <!-- Résultats de recherche -->
       <div class="search-results hidden" id="search-results"></div>
 
+      <!-- Tabs -->
       <div class="sidebar-tabs">
         <button class="s-tab active" data-panel="friends">Amis</button>
         <button class="s-tab" data-panel="requests">Invitations <span class="count-badge hidden" id="req-count">0</span></button>
         <button class="s-tab" data-panel="sent">Envoyées</button>
       </div>
 
+      <!-- Panneau Amis -->
       <div class="panel" id="panel-friends">
         <div id="friends-list" class="list-container"></div>
       </div>
+
+      <!-- Panneau Invitations reçues -->
       <div class="panel hidden" id="panel-requests">
         <div id="requests-list" class="list-container"></div>
       </div>
+
+      <!-- Panneau Invitations envoyées -->
       <div class="panel hidden" id="panel-sent">
         <div id="sent-list" class="list-container"></div>
       </div>
@@ -86,12 +97,14 @@
 
     <!-- ============ CHAT PRINCIPAL ============ -->
     <main class="chat-area" id="chat-area">
+      <!-- Écran vide -->
       <div class="empty-chat" id="empty-chat">
         <div class="empty-icon"><i class="fa-solid fa-comments"></i></div>
         <h2>Bienvenue sur <span class="gradient-text">Uchat</span></h2>
         <p>Sélectionnez un ami dans la liste pour commencer à discuter.</p>
       </div>
 
+      <!-- Discussion active -->
       <div class="chat-view hidden" id="chat-view">
         <div class="chat-header">
           <button class="icon-btn mobile-only" id="btn-back" type="button" aria-label="Retour à la liste"><i class="fa-solid fa-arrow-left"></i></button>
@@ -113,7 +126,7 @@
 
         <div class="messages" id="messages"></div>
 
-        <div class="composer" id="composer">
+        <div class="composer">
           <textarea id="message-input" placeholder="Écrivez votre message..." rows="1"></textarea>
           <button class="send-btn" id="btn-send"><i class="fa-solid fa-paper-plane"></i></button>
         </div>
@@ -121,7 +134,7 @@
     </main>
   </div>
 
-  <!-- Appel entrant -->
+  <!-- ============ ÉCRAN D'APPEL ENTRANT (caché par défaut) ============ -->
   <div class="call-overlay hidden" id="incoming-call" style="display:none;">
     <div class="call-card">
       <div class="call-avatar" id="incoming-avatar"></div>
@@ -140,7 +153,7 @@
     </div>
   </div>
 
-  <!-- Appel actif -->
+  <!-- ============ ÉCRAN D'APPEL ACTIF (caché par défaut) ============ -->
   <div class="call-overlay hidden" id="active-call" style="display:none;">
     <div class="call-screen">
       <video id="remote-video" autoplay playsinline></video>
@@ -159,63 +172,48 @@
     </div>
   </div>
 
+  <!-- ============ SCRIPTS ============ -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js"></script>
   <script src="message.js"></script>
 
   <!-- ============================================================
-       HORLOGE
+       HORLOGE TEMPS RÉEL
        ============================================================ -->
   <script>
     (function () {
       const clockEl = document.getElementById("live-clock");
       const dateEl = document.getElementById("live-date");
       if (!clockEl || !dateEl) return;
+
       const days = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
-      const months = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+      const months = [
+        "janvier", "février", "mars", "avril", "mai", "juin",
+        "juillet", "août", "septembre", "octobre", "novembre", "décembre"
+      ];
+
       function updateClock() {
         const now = new Date();
-        clockEl.textContent = [now.getHours(), now.getMinutes(), now.getSeconds()]
-          .map(n => String(n).padStart(2, "0")).join(":");
-        dateEl.textContent = `${days[now.getDay()]} ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+        const h = String(now.getHours()).padStart(2, "0");
+        const m = String(now.getMinutes()).padStart(2, "0");
+        const s = String(now.getSeconds()).padStart(2, "0");
+        clockEl.textContent = `${h}:${m}:${s}`;
+
+        const dayName = days[now.getDay()];
+        const dayNum = now.getDate();
+        const monthName = months[now.getMonth()];
+        const year = now.getFullYear();
+        dateEl.textContent = `${dayName} ${dayNum} ${monthName} ${year}`;
       }
+
       updateClock();
       setInterval(updateClock, 1000);
     })();
   </script>
 
   <!-- ============================================================
-       iOS — hauteur visible réelle (clavier + barre Safari)
-       ============================================================ -->
-  <script>
-    (function () {
-      function setAppHeight() {
-        const vv = window.visualViewport;
-        const h = vv ? vv.height : window.innerHeight;
-        document.documentElement.style.setProperty("--app-height", h + "px");
-      }
-      setAppHeight();
-      if (window.visualViewport) {
-        window.visualViewport.addEventListener("resize", setAppHeight);
-        window.visualViewport.addEventListener("scroll", setAppHeight);
-      }
-      window.addEventListener("resize", setAppHeight);
-      window.addEventListener("orientationchange", () => setTimeout(setAppHeight, 200));
-
-      // Quand le clavier s'ouvre sur le textarea, on scrolle le composer dans la vue
-      document.addEventListener("focusin", (e) => {
-        if (e.target && e.target.id === "message-input") {
-          setTimeout(() => {
-            const composer = document.getElementById("composer");
-            if (composer) composer.scrollIntoView({ block: "end", behavior: "smooth" });
-          }, 300);
-        }
-      });
-    })();
-  </script>
-
-  <!-- ============================================================
-       BOUTON RETOUR MOBILE — AUTONOME
+       CORRECTION BOUTON RETOUR MOBILE — AUTONOME
+       Fonctionne même si message.js ne gère pas le retour.
        ============================================================ -->
   <script>
     (function () {
@@ -226,43 +224,68 @@
       const sidebar   = document.getElementById("sidebar");
 
       if (!btnBack) return;
-      let lastAction = 0;
 
-      function goBack(e) {
-        if (e) { e.preventDefault(); e.stopPropagation(); }
+      let lastAction = 0; // anti double-déclenchement (click + touchend)
+
+      function goBackToList(e) {
+        if (e) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+
         const now = Date.now();
-        if (now - lastAction < 300) return;
+        if (now - lastAction < 300) return; // ignore si déjà déclenché récemment
         lastAction = now;
 
+        // 1. Retirer la classe chat-open (utilisée par message.js)
         document.body.classList.remove("chat-open");
+
+        // 2. Masquer la vue chat, afficher l'écran vide
         if (chatView)  chatView.classList.add("hidden");
         if (emptyChat) emptyChat.classList.remove("hidden");
+
+        // 3. Forcer l'affichage de la sidebar et masquer le chat-area sur mobile
         if (sidebar) {
           sidebar.classList.remove("hidden-mobile");
           sidebar.style.display = "";
         }
-        if (chatArea) chatArea.classList.add("hidden-mobile");
+        if (chatArea) {
+          chatArea.classList.add("hidden-mobile");
+        }
 
+        // 4. Nettoyer l'état éventuel de message.js
         try {
           if (typeof window.closeChat === "function") window.closeChat();
-        } catch (err) {}
+        } catch (err) { /* ignore */ }
+        window.currentFriend = null;
 
-        document.querySelectorAll(".list-item.active").forEach(el => el.classList.remove("active"));
+        // 5. Retirer les classes actives de la liste d'amis
+        document.querySelectorAll(".list-item.active").forEach(el => {
+          el.classList.remove("active");
+        });
+
+        // 6. Remettre le scroll en haut de la liste
         if (sidebar) sidebar.scrollTop = 0;
       }
 
-      btnBack.addEventListener("click", goBack, true);
-      btnBack.addEventListener("touchend", goBack, { passive: false, capture: true });
+      // Écoute le clic en phase de capture (passe avant message.js)
+      btnBack.addEventListener("click", goBackToList, true);
 
+      // Support tactile (mobile)
+      btnBack.addEventListener("touchend", goBackToList, { passive: false, capture: true });
+
+      // Sécurité : si le bouton est recréé dynamiquement, on réattache
       const observer = new MutationObserver(() => {
-        const b = document.getElementById("btn-back");
-        if (b && !b.dataset.backBound) {
-          b.dataset.backBound = "1";
-          b.addEventListener("click", goBack, true);
-          b.addEventListener("touchend", goBack, { passive: false, capture: true });
+        const btn = document.getElementById("btn-back");
+        if (btn && !btn.dataset.backBound) {
+          btn.dataset.backBound = "1";
+          btn.addEventListener("click", goBackToList, true);
+          btn.addEventListener("touchend", goBackToList, { passive: false, capture: true });
         }
       });
       observer.observe(document.body, { childList: true, subtree: true });
+
+      // Marquer le bouton existant comme déjà lié
       btnBack.dataset.backBound = "1";
     })();
   </script>
