@@ -1,19 +1,10 @@
 (function () {
-  // ============================================================
-  // 0. PONT DE COMPATIBILITÉ (Uchat ou ChatSphere)
-  // ============================================================
-  if (!window.Uchat && window.ChatSphere) window.Uchat = window.ChatSphere;
-  const Uchat = window.Uchat;
-  if (!Uchat) { console.error("Uchat introuvable."); return; }
-
-  const user = Uchat.requireAuth();
+  const user = ChatSphere.requireAuth();
   if (!user) return;
 
-  const sb = Uchat.supabase;
+  const sb = ChatSphere.supabase;
 
-  // ============================================================
-  // 1. STATE
-  // ============================================================
+  // ===== STATE =====
   let myUser = user;
   let friends = [];
   let friendRequests = [];
@@ -23,8 +14,6 @@
   let unreadCounts = {};
   let lastMessages = {};
   let realtimeChannels = [];
-
-  // Appel
   let currentCall = null;
   let localStream = null;
   let remoteStream = null;
@@ -35,20 +24,17 @@
   let micEnabled = true;
   let camEnabled = true;
   let isCaller = false;
-  let callTimeout = null;
-  let iceCandidatesQueue = [];
 
   const $ = id => document.getElementById(id);
 
-  // ============================================================
-  // 2. INIT
-  // ============================================================
+  // ===== INIT =====
   async function init() {
+    // 1. FORCER les overlays d'appel à être cachés au démarrage
     forceHideCallOverlays();
 
-    await Uchat.initTheme();
-    await Uchat.refreshWordQuota(myUser);
-    myUser = Uchat.getCurrentUser();
+    await ChatSphere.initTheme();
+    await ChatSphere.refreshWordQuota(myUser);
+    myUser = ChatSphere.getCurrentUser();
 
     renderMyProfile();
     renderQuota();
@@ -57,12 +43,14 @@
     setupProfileButtons();
     setupChatControls();
     setupCallControls();
-    setupMobileBack();
 
+    // 2. NETTOYER les vieux appels avant tout
     await cleanupStaleCalls();
+
     await loadAllData();
     setupRealtime();
 
+    // Marquer en ligne
     await sb.from("users").update({ is_online: true }).eq("id", myUser.id);
   }
 
@@ -79,24 +67,24 @@
         .update({ status: "ended" })
         .or(`caller_id.eq.${myUser.id},receiver_id.eq.${myUser.id}`)
         .in("status", ["calling", "accepted"]);
-    } catch (e) { console.warn("Nettoyage appels:", e); }
+    } catch (e) {
+      console.warn("Nettoyage appels:", e);
+    }
   }
 
-  // ============================================================
-  // 3. PROFIL
-  // ============================================================
+  // ===== MON PROFIL =====
   function renderMyProfile() {
-    $("my-avatar").innerHTML = Uchat.getAvatarHtml(myUser, 44);
+    $("my-avatar").innerHTML = ChatSphere.getAvatarHtml(myUser, 44);
     $("my-name").textContent = myUser.nom;
-    $("my-badge").innerHTML = Uchat.getBadgeHtml(myUser.badge);
+    $("my-badge").innerHTML = ChatSphere.getBadgeHtml(myUser.badge);
     $("my-pseudo").textContent = "@" + myUser.pseudo;
     $("my-public-id").textContent = myUser.public_id;
   }
 
   function renderQuota() {
-    const restants = Uchat.getMotsRestants(myUser);
-    $("quota-text").textContent = `${restants} / ${Uchat.MAX_MOTS_JOUR}`;
-    const pct = (restants / Uchat.MAX_MOTS_JOUR) * 100;
+    const restants = ChatSphere.getMotsRestants(myUser);
+    $("quota-text").textContent = `${restants} / ${ChatSphere.MAX_MOTS_JOUR}`;
+    const pct = (restants / ChatSphere.MAX_MOTS_JOUR) * 100;
     const fill = $("quota-fill");
     fill.style.width = pct + "%";
     fill.classList.remove("warning", "danger");
@@ -104,9 +92,7 @@
     else if (pct <= 30) fill.classList.add("warning");
   }
 
-  // ============================================================
-  // 4. TABS
-  // ============================================================
+  // ===== TABS =====
   function setupTabs() {
     document.querySelectorAll(".s-tab").forEach(tab => {
       tab.addEventListener("click", () => {
@@ -118,21 +104,17 @@
     });
   }
 
-  // ============================================================
-  // 5. BOUTONS PROFIL
-  // ============================================================
+  // ===== BOUTONS PROFIL =====
   function setupProfileButtons() {
     $("btn-profile").addEventListener("click", () => { window.location.href = "profil.html"; });
     $("btn-logout").addEventListener("click", async () => {
       if (confirm("Voulez-vous vraiment vous déconnecter ?")) {
-        await Uchat.logout();
+        await ChatSphere.logout();
       }
     });
   }
 
-  // ============================================================
-  // 6. CHARGEMENT DONNÉES
-  // ============================================================
+  // ===== CHARGEMENT DES DONNÉES =====
   async function loadAllData() {
     await Promise.all([loadFriends(), loadRequests(), loadSentRequests()]);
     renderFriendsList();
@@ -219,9 +201,7 @@
     }));
   }
 
-  // ============================================================
-  // 7. RENDUS LISTES
-  // ============================================================
+  // ===== RENDU LISTES =====
   function renderFriendsList() {
     const container = $("friends-list");
     if (friends.length === 0) {
@@ -238,20 +218,20 @@
     container.innerHTML = sorted.map(f => {
       const lm = lastMessages[f.id];
       const unread = unreadCounts[f.id] || 0;
-      const preview = lm ? (lm.sender_id === myUser.id ? "Vous: " : "") + Uchat.escapeHtml(lm.content).substring(0, 40) : "Aucun message";
-      const time = lm ? Uchat.formatTime(lm.created_at) : "";
+      const preview = lm ? (lm.sender_id === myUser.id ? "Vous: " : "") + ChatSphere.escapeHtml(lm.content).substring(0, 40) : "Aucun message";
+      const time = lm ? ChatSphere.formatTime(lm.created_at) : "";
       const active = activeFriend && activeFriend.id === f.id ? "active" : "";
       return `
         <div class="list-item ${active}" data-friend-id="${f.id}">
           <div class="avatar-wrap">
-            ${Uchat.getAvatarHtml(f, 48)}
+            ${ChatSphere.getAvatarHtml(f, 48)}
             <span class="online-dot ${f.is_online ? 'on' : ''}"></span>
           </div>
           <div class="li-info">
             <div class="li-top">
               <div class="li-name-row">
-                <span>${Uchat.escapeHtml(f.nom)}</span>
-                ${Uchat.getBadgeHtml(f.badge)}
+                <span>${ChatSphere.escapeHtml(f.nom)}</span>
+                ${ChatSphere.getBadgeHtml(f.badge)}
               </div>
               <span class="li-time">${time}</span>
             </div>
@@ -280,13 +260,13 @@
     }
     container.innerHTML = friendRequests.map(r => `
       <div class="list-item">
-        ${Uchat.getAvatarHtml(r.user, 48)}
+        ${ChatSphere.getAvatarHtml(r.user, 48)}
         <div class="li-info">
           <div class="li-name-row">
-            <span>${Uchat.escapeHtml(r.user.nom || r.user.pseudo)}</span>
-            ${Uchat.getBadgeHtml(r.user.badge)}
+            <span>${ChatSphere.escapeHtml(r.user.nom || r.user.pseudo)}</span>
+            ${ChatSphere.getBadgeHtml(r.user.badge)}
           </div>
-          <div class="li-pseudo">@${Uchat.escapeHtml(r.user.pseudo)}</div>
+          <div class="li-pseudo">@${ChatSphere.escapeHtml(r.user.pseudo)}</div>
         </div>
         <div class="li-actions">
           <button class="li-btn accept" data-accept="${r.request.id}">Accepter</button>
@@ -311,13 +291,13 @@
     }
     container.innerHTML = sentRequests.map(r => `
       <div class="list-item">
-        ${Uchat.getAvatarHtml(r.user, 48)}
+        ${ChatSphere.getAvatarHtml(r.user, 48)}
         <div class="li-info">
           <div class="li-name-row">
-            <span>${Uchat.escapeHtml(r.user.nom || r.user.pseudo)}</span>
-            ${Uchat.getBadgeHtml(r.user.badge)}
+            <span>${ChatSphere.escapeHtml(r.user.nom || r.user.pseudo)}</span>
+            ${ChatSphere.getBadgeHtml(r.user.badge)}
           </div>
-          <div class="li-pseudo">@${Uchat.escapeHtml(r.user.pseudo)}</div>
+          <div class="li-pseudo">@${ChatSphere.escapeHtml(r.user.pseudo)}</div>
         </div>
         <div class="li-actions">
           <button class="li-btn cancel" data-cancel="${r.request.id}">Annuler</button>
@@ -340,25 +320,26 @@
     }
   }
 
+  // ===== RÉPONDRE AUX INVITATIONS =====
   async function respondRequest(requestId, accept) {
     const { error } = await sb
       .from("friend_requests")
       .update({ status: accept ? "accepted" : "refused" })
       .eq("id", requestId);
-    if (error) { Uchat.showToast("Erreur", "error"); return; }
-    Uchat.showToast(accept ? "Invitation acceptée !" : "Invitation refusée", accept ? "success" : "info");
+
+    if (error) { ChatSphere.showToast("Erreur", "error"); return; }
+
+    ChatSphere.showToast(accept ? "Invitation acceptée !" : "Invitation refusée", accept ? "success" : "info");
     await loadAllData();
   }
 
   async function cancelRequest(requestId) {
     await sb.from("friend_requests").delete().eq("id", requestId);
-    Uchat.showToast("Invitation annulée", "info");
+    ChatSphere.showToast("Invitation annulée", "info");
     await loadAllData();
   }
 
-  // ============================================================
-  // 8. RECHERCHE
-  // ============================================================
+  // ===== RECHERCHE =====
   function setupSearch() {
     const input = $("search-input");
     const clearBtn = $("btn-clear-search");
@@ -413,13 +394,13 @@
 
       return `
         <div class="search-result-item">
-          ${Uchat.getAvatarHtml(u, 44)}
+          ${ChatSphere.getAvatarHtml(u, 44)}
           <div class="sr-info">
             <div class="sr-name-row">
-              <span>${Uchat.escapeHtml(u.nom)}</span>
-              ${Uchat.getBadgeHtml(u.badge)}
+              <span>${ChatSphere.escapeHtml(u.nom)}</span>
+              ${ChatSphere.getBadgeHtml(u.badge)}
             </div>
-            <div class="sr-pseudo">@${Uchat.escapeHtml(u.pseudo)} · ${Uchat.escapeHtml(u.public_id)}</div>
+            <div class="sr-pseudo">@${ChatSphere.escapeHtml(u.pseudo)} · ${ChatSphere.escapeHtml(u.public_id)}</div>
           </div>
           ${btn}
         </div>
@@ -433,63 +414,75 @@
     });
   }
 
-  // ============================================================
-  // 9. INVITATION
-  // ============================================================
+  // ===== ENVOI D'INVITATION (CORRIGÉ : gère les invitations refusées) =====
   async function sendInvite(receiverId) {
+    // 1. Chercher une invitation existante entre les deux utilisateurs (peu importe le sens)
     const { data: existing, error: existErr } = await sb
       .from("friend_requests")
       .select("*")
       .or(`and(sender_id.eq.${myUser.id},receiver_id.eq.${receiverId}),and(sender_id.eq.${receiverId},receiver_id.eq.${myUser.id})`)
       .maybeSingle();
 
-    if (existErr) { Uchat.showToast("Erreur de vérification", "error"); return; }
-
-    if (existing && (existing.status === "pending" || existing.status === "accepted")) {
-      if (existing.status === "accepted") Uchat.showToast("Vous êtes déjà amis", "info");
-      else Uchat.showToast("Une invitation est déjà en attente", "warning");
+    if (existErr) {
+      ChatSphere.showToast("Erreur de vérification", "error");
       return;
     }
 
-    if (existing && existing.status === "refused") {
-      const { error: delErr } = await sb.from("friend_requests").delete().eq("id", existing.id);
-      if (delErr) { Uchat.showToast("Erreur lors de la réinitialisation", "error"); return; }
+    // 2. Si une invitation est déjà en attente ou acceptée → bloquer
+    if (existing && (existing.status === "pending" || existing.status === "accepted")) {
+      if (existing.status === "accepted") {
+        ChatSphere.showToast("Vous êtes déjà amis", "info");
+      } else {
+        ChatSphere.showToast("Une invitation est déjà en attente", "warning");
+      }
+      return;
     }
 
+    // 3. Si une invitation refusée existe → la supprimer pour pouvoir réinviter
+    if (existing && existing.status === "refused") {
+      const { error: delErr } = await sb.from("friend_requests").delete().eq("id", existing.id);
+      if (delErr) {
+        ChatSphere.showToast("Erreur lors de la réinitialisation", "error");
+        return;
+      }
+    }
+
+    // 4. Insérer la nouvelle invitation
     const { error } = await sb.from("friend_requests").insert({
       sender_id: myUser.id,
       receiver_id: receiverId,
       status: "pending"
     });
 
-    if (error) { Uchat.showToast("Erreur lors de l'envoi", "error"); return; }
+    if (error) {
+      ChatSphere.showToast("Erreur lors de l'envoi", "error");
+      console.error("sendInvite error:", error);
+      return;
+    }
 
-    Uchat.showToast("Invitation envoyée !", "success");
+    ChatSphere.showToast("Invitation envoyée !", "success");
+
+    // 5. Rafraîchir les listes locales et les résultats de recherche
     await loadSentRequests();
     renderSentList();
     await loadAllData();
     doSearch($("search-input").value.trim());
   }
 
-  // ============================================================
-  // 10. CHAT — OUVRIR / FERMER
-  // ============================================================
+  // ===== OUVRIR UN CHAT =====
   async function openChat(friend) {
     activeFriend = friend;
     $("empty-chat").classList.add("hidden");
     $("chat-view").classList.remove("hidden");
-
-    // ✅ Mobile : ajouter body.chat-open
-    document.body.classList.add("chat-open");
 
     if (window.innerWidth <= 860) {
       $("sidebar").classList.add("hidden-mobile");
       $("chat-area").classList.remove("hidden-mobile");
     }
 
-    $("chat-avatar").innerHTML = Uchat.getAvatarHtml(friend, 44);
+    $("chat-avatar").innerHTML = ChatSphere.getAvatarHtml(friend, 44);
     $("chat-name").textContent = friend.nom;
-    $("chat-badge").innerHTML = Uchat.getBadgeHtml(friend.badge);
+    $("chat-badge").innerHTML = ChatSphere.getBadgeHtml(friend.badge);
     const status = $("chat-status");
     status.textContent = friend.is_online ? "En ligne" : "Hors ligne";
     status.classList.toggle("online", !!friend.is_online);
@@ -502,25 +495,6 @@
     document.querySelectorAll(".list-item").forEach(el => {
       el.classList.toggle("active", el.dataset.friendId === friend.id);
     });
-
-    // Scroll vers le bas après rendu
-    setTimeout(scrollToBottom, 100);
-  }
-
-  function closeChat() {
-    activeFriend = null;
-    $("chat-view").classList.add("hidden");
-    $("empty-chat").classList.remove("hidden");
-
-    // ✅ Mobile : retirer body.chat-open
-    document.body.classList.remove("chat-open");
-
-    if (window.innerWidth <= 860) {
-      $("sidebar").classList.remove("hidden-mobile");
-      $("chat-area").classList.add("hidden-mobile");
-    }
-
-    document.querySelectorAll(".list-item.active").forEach(el => el.classList.remove("active"));
   }
 
   async function loadMessages(friendId) {
@@ -538,7 +512,7 @@
   function renderMessages() {
     const container = $("messages");
     if (messagesCache.length === 0) {
-      container.innerHTML = `<div class="list-empty"><i class="fa-solid fa-comment-dots"></i>Commencez la conversation avec ${Uchat.escapeHtml(activeFriend.nom)}.</div>`;
+      container.innerHTML = `<div class="list-empty"><i class="fa-solid fa-comment-dots"></i>Commencez la conversation avec ${ChatSphere.escapeHtml(activeFriend.nom)}.</div>`;
       return;
     }
     container.innerHTML = messagesCache.map(m => {
@@ -547,9 +521,9 @@
       return `
         <div class="msg-row ${mine ? 'mine' : ''}">
           <div class="msg-bubble">
-            <div>${Uchat.escapeHtml(m.content)}</div>
+            <div>${ChatSphere.escapeHtml(m.content)}</div>
             <div class="msg-meta">
-              <span>${Uchat.formatTime(m.created_at)}</span>
+              <span>${ChatSphere.formatTime(m.created_at)}</span>
               ${readIcon}
             </div>
           </div>
@@ -560,7 +534,6 @@
 
   function scrollToBottom() {
     const c = $("messages");
-    if (!c) return;
     c.scrollTop = c.scrollHeight;
   }
 
@@ -573,9 +546,7 @@
       .eq("is_read", false);
   }
 
-  // ============================================================
-  // 11. CONTRÔLES CHAT + BOUTON RETOUR
-  // ============================================================
+  // ===== ENVOI DE MESSAGE =====
   function setupChatControls() {
     const input = $("message-input");
     const btn = $("btn-send");
@@ -593,24 +564,13 @@
     });
 
     btn.addEventListener("click", sendMessage);
-  }
 
-  function setupMobileBack() {
-    const btnBack = $("btn-back");
-    if (!btnBack) return;
-
-    let lastClick = 0;
-
-    function handleBack(e) {
-      if (e) { e.preventDefault(); e.stopPropagation(); }
-      const now = Date.now();
-      if (now - lastClick < 300) return;
-      lastClick = now;
-      closeChat();
-    }
-
-    btnBack.addEventListener("click", handleBack, true);
-    btnBack.addEventListener("touchend", handleBack, { passive: false, capture: true });
+    $("btn-back").addEventListener("click", () => {
+      if (window.innerWidth <= 860) {
+        $("sidebar").classList.remove("hidden-mobile");
+        $("chat-area").classList.add("hidden-mobile");
+      }
+    });
   }
 
   async function sendMessage() {
@@ -619,10 +579,10 @@
     const content = input.value.trim();
     if (!content) return;
 
-    const words = Uchat.countWords(content);
-    const restants = Uchat.getMotsRestants(myUser);
+    const words = ChatSphere.countWords(content);
+    const restants = ChatSphere.getMotsRestants(myUser);
     if (words > restants) {
-      Uchat.showToast("Limite de 10 000 mots atteinte pour aujourd'hui. Reviens demain.", "error");
+      ChatSphere.showToast("Limite de 10 000 mots atteinte pour aujourd'hui. Reviens demain.", "error");
       return;
     }
 
@@ -637,7 +597,7 @@
     }).select().single();
 
     if (error) {
-      Uchat.showToast("Erreur d'envoi", "error");
+      ChatSphere.showToast("Erreur d'envoi", "error");
       input.disabled = false;
       return;
     }
@@ -645,7 +605,7 @@
     const newUsed = (myUser.mots_utilises || 0) + words;
     await sb.from("users").update({ mots_utilises: newUsed }).eq("id", myUser.id);
     myUser.mots_utilises = newUsed;
-    Uchat.setCurrentUser(myUser);
+    ChatSphere.setCurrentUser(myUser);
     renderQuota();
 
     input.value = "";
@@ -660,10 +620,9 @@
     }
   }
 
-  // ============================================================
-  // 12. REALTIME
-  // ============================================================
+  // ===== REALTIME =====
   function setupRealtime() {
+    // Messages
     const msgChannel = sb.channel("messages-channel")
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, payload => {
         const m = payload.new;
@@ -693,6 +652,7 @@
       .subscribe();
     realtimeChannels.push(msgChannel);
 
+    // Friend requests
     const reqChannel = sb.channel("requests-channel")
       .on("postgres_changes", { event: "*", schema: "public", table: "friend_requests" }, async payload => {
         const r = payload.new || payload.old;
@@ -703,6 +663,7 @@
       .subscribe();
     realtimeChannels.push(reqChannel);
 
+    // Users
     const usersChannel = sb.channel("users-channel")
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "users" }, payload => {
         const u = payload.new;
@@ -721,19 +682,22 @@
         }
         if (u.id === myUser.id) {
           myUser = { ...myUser, ...u };
-          Uchat.setCurrentUser(myUser);
+          ChatSphere.setCurrentUser(myUser);
           renderQuota();
         }
       })
       .subscribe();
     realtimeChannels.push(usersChannel);
 
+    // Calls — UNIQUEMENT les nouveaux appels récents et pas déjà en cours
     const callsChannel = sb.channel("calls-channel")
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "calls" }, payload => {
         const c = payload.new;
+        // GARDE-FOU : ignorer si déjà en appel, si pas pour moi, ou si pas "calling"
         if (currentCall) return;
         if (c.receiver_id !== myUser.id) return;
         if (c.status !== "calling") return;
+        // GARDE-FOU TEMPOREL : ignorer les appels de plus de 30 secondes (vieux appels)
         const created = new Date(c.created_at).getTime();
         if (Date.now() - created > 30000) {
           sb.from("calls").update({ status: "ended" }).eq("id", c.id);
@@ -743,15 +707,15 @@
       })
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "calls" }, payload => {
         const c = payload.new;
-        if (callDocId && c.id === callDocId) handleCallUpdate(c);
+        if (callDocId && c.id === callDocId) {
+          handleCallUpdate(c);
+        }
       })
       .subscribe();
     realtimeChannels.push(callsChannel);
   }
 
-  // ============================================================
-  // 13. APPELS WEBRTC
-  // ============================================================
+  // ================= APPELS WEBRTC =================
   function setupCallControls() {
     $("btn-call-audio").addEventListener("click", () => startCall("audio"));
     $("btn-call-video").addEventListener("click", () => startCall("video"));
@@ -764,9 +728,9 @@
 
   async function startCall(type) {
     if (!activeFriend) return;
-    if (currentCall) { Uchat.showToast("Un appel est déjà en cours", "warning"); return; }
+    if (currentCall) { ChatSphere.showToast("Un appel est déjà en cours", "warning"); return; }
     if (!activeFriend.is_online) {
-      Uchat.showToast(`${activeFriend.nom} est hors ligne`, "warning");
+      ChatSphere.showToast(`${activeFriend.nom} est hors ligne`, "warning");
       return;
     }
     isCaller = true;
@@ -778,7 +742,10 @@
       status: "calling"
     }).select().single();
 
-    if (error) { Uchat.showToast("Impossible de lancer l'appel", "error"); return; }
+    if (error) {
+      ChatSphere.showToast("Impossible de lancer l'appel", "error");
+      return;
+    }
 
     callDocId = callRow.id;
     currentCall = { id: callRow.id, type, friend: activeFriend, status: "calling" };
@@ -786,13 +753,13 @@
     try {
       await setupLocalMedia(type);
     } catch (err) {
-      Uchat.showToast("Accès caméra/micro refusé", "error");
+      ChatSphere.showToast("Accès caméra/micro refusé", "error");
       await sb.from("calls").update({ status: "ended" }).eq("id", callDocId);
       cleanupCall();
       return;
     }
 
-    await preparePeerConnection(type, callDocId);
+    await preparePeerConnection(type, callDocId, activeFriend.id);
 
     const offer = await peerConnection.createOffer();
     await peerConnection.setLocalDescription(offer);
@@ -801,9 +768,9 @@
 
     showActiveCallUI(type, activeFriend);
 
-    callTimeout = setTimeout(async () => {
+    setTimeout(async () => {
       if (currentCall && currentCall.status === "calling") {
-        Uchat.showToast("Aucune réponse", "warning");
+        ChatSphere.showToast("Aucune réponse", "warning");
         await sb.from("calls").update({ status: "ended" }).eq("id", callDocId);
         cleanupCall();
       }
@@ -818,21 +785,14 @@
     localStream = await navigator.mediaDevices.getUserMedia(constraints);
     const lv = $("local-video");
     lv.srcObject = localStream;
-    lv.style.display = type === "audio" ? "none" : "block";
+    if (type === "audio") lv.style.display = "none";
+    else lv.style.display = "block";
   }
 
-  async function preparePeerConnection(type, callId) {
-    // Nettoyer une ancienne connexion
-    if (peerConnection) { try { peerConnection.close(); } catch (e) {} }
-
+  async function preparePeerConnection(type, callId, friendId) {
     peerConnection = new RTCPeerConnection({
-      iceServers: [
-        { urls: "stun:stun.l.google.com:19302" },
-        { urls: "stun:stun1.l.google.com:19302" }
-      ]
+      iceServers: [{ urls: "stun:stun.l.google.com:19302" }]
     });
-
-    iceCandidatesQueue = [];
 
     localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
 
@@ -840,25 +800,19 @@
       remoteStream = event.streams[0];
       const rv = $("remote-video");
       rv.srcObject = remoteStream;
-      rv.style.display = type === "audio" ? "none" : "block";
+      if (type === "audio") rv.style.display = "none";
+      else rv.style.display = "block";
     };
 
     peerConnection.onicecandidate = async event => {
-      if (!event.candidate || !callDocId) return;
-      iceCandidatesQueue.push(event.candidate);
-
-      // Ajouter le candidat au tableau "caller_candidates" ou "receiver_candidates"
-      const column = isCaller ? "caller_candidates" : "receiver_candidates";
-      const { data } = await sb.from("calls").select(column).eq("id", callDocId).maybeSingle();
-      const existing = data?.[column] || [];
-      existing.push(event.candidate);
-      await sb.from("calls").update({ [column]: existing }).eq("id", callDocId);
-    };
-
-    peerConnection.oniceconnectionstatechange = () => {
-      console.log("ICE state:", peerConnection.iceConnectionState);
-      if (peerConnection.iceConnectionState === "failed") {
-        Uchat.showToast("Problème de connexion à l'appel", "error");
+      if (event.candidate) {
+        const { data } = await sb.from("calls").select("answer").eq("id", callId).maybeSingle();
+        const answer = data?.answer || {};
+        const candidates = answer.candidates || [];
+        candidates.push(event.candidate);
+        await sb.from("calls").update({
+          answer: { ...(answer.sdp ? answer : { sdp: answer }), candidates }
+        }).eq("id", callId);
       }
     };
   }
@@ -871,23 +825,15 @@
     callDocId = callRow.id;
     currentCall = { id: callRow.id, type: callRow.type, friend: caller, status: "calling" };
 
-    $("incoming-avatar").innerHTML = Uchat.getAvatarHtml(caller, 100);
+    $("incoming-avatar").innerHTML = ChatSphere.getAvatarHtml(caller, 100);
     $("incoming-name").textContent = caller.nom;
-    $("incoming-badge").innerHTML = Uchat.getBadgeHtml(caller.badge);
+    $("incoming-badge").innerHTML = ChatSphere.getBadgeHtml(caller.badge);
     $("incoming-pseudo").textContent = "@" + caller.pseudo;
     $("incoming-type").textContent = callRow.type === "video" ? "Appel vidéo entrant..." : "Appel vocal entrant...";
 
     const el = $("incoming-call");
     el.classList.remove("hidden");
     el.style.display = "flex";
-
-    // Auto-refus après 30s sans réponse
-    if (callTimeout) clearTimeout(callTimeout);
-    callTimeout = setTimeout(() => {
-      if (currentCall && currentCall.status === "calling" && !isCaller) {
-        refuseIncomingCall();
-      }
-    }, 30000);
   }
 
   async function acceptIncomingCall() {
@@ -896,8 +842,6 @@
     el.style.display = "none";
     if (!currentCall) return;
 
-    if (callTimeout) { clearTimeout(callTimeout); callTimeout = null; }
-
     const { data: callRow } = await sb.from("calls").select("*").eq("id", callDocId).single();
     if (!callRow || !callRow.offer) { cleanupCall(); return; }
 
@@ -905,13 +849,12 @@
     try {
       await setupLocalMedia(currentCall.type);
     } catch (err) {
-      Uchat.showToast("Accès caméra/micro refusé", "error");
+      ChatSphere.showToast("Accès caméra/micro refusé", "error");
       await sb.from("calls").update({ status: "refused" }).eq("id", callDocId);
       cleanupCall();
       return;
     }
-
-    await preparePeerConnection(currentCall.type, callDocId);
+    await preparePeerConnection(currentCall.type, callDocId, currentCall.friend.id);
 
     await peerConnection.setRemoteDescription(new RTCSessionDescription(callRow.offer));
     const answer = await peerConnection.createAnswer();
@@ -919,7 +862,7 @@
 
     await sb.from("calls").update({
       status: "accepted",
-      answer
+      answer: { ...(callRow.answer || {}), sdp: answer }
     }).eq("id", callDocId);
 
     currentCall.status = "accepted";
@@ -940,7 +883,7 @@
     if (!currentCall) return;
 
     if (callRow.status === "refused") {
-      Uchat.showToast("Appel refusé", "warning");
+      ChatSphere.showToast("Appel refusé", "warning");
       cleanupCall();
       return;
     }
@@ -950,42 +893,29 @@
       return;
     }
 
-    // Caller reçoit la réponse
     if (callRow.status === "accepted" && isCaller && !currentCall.acceptedHandled) {
       currentCall.acceptedHandled = true;
       currentCall.status = "accepted";
-
       if (callRow.answer) {
         const answer = callRow.answer.sdp || callRow.answer;
-        try {
-          await peerConnection.setRemoteDescription(new RTCSessionDescription(answer));
-        } catch (e) { console.warn("setRemoteDescription:", e); }
+        await peerConnection.setRemoteDescription(new RTCSessionDescription(answer));
       }
-
-      if (callRow.receiver_candidates) {
-        for (const c of callRow.receiver_candidates) {
+      if (callRow.answer && callRow.answer.candidates) {
+        for (const c of callRow.answer.candidates) {
           try { await peerConnection.addIceCandidate(new RTCIceCandidate(c)); } catch (e) {}
         }
       }
     }
 
-    // Caller reçoit de nouveaux candidats du receiver
-    if (isCaller && callRow.receiver_candidates) {
-      for (const c of callRow.receiver_candidates) {
-        try { await peerConnection.addIceCandidate(new RTCIceCandidate(c)); } catch (e) {}
-      }
-    }
-
-    // Receiver reçoit de nouveaux candidats du caller
-    if (!isCaller && callRow.caller_candidates) {
-      for (const c of callRow.caller_candidates) {
+    if (!isCaller && callRow.answer && callRow.answer.candidates) {
+      for (const c of callRow.answer.candidates) {
         try { await peerConnection.addIceCandidate(new RTCIceCandidate(c)); } catch (e) {}
       }
     }
   }
 
   function showActiveCallUI(type, friend) {
-    $("active-avatar").innerHTML = Uchat.getAvatarHtml(friend, 130);
+    $("active-avatar").innerHTML = ChatSphere.getAvatarHtml(friend, 130);
     $("active-name").textContent = friend.nom;
     $("active-pseudo").textContent = "@" + friend.pseudo;
 
@@ -1025,8 +955,6 @@
   }
 
   function cleanupCall() {
-    if (callTimeout) { clearTimeout(callTimeout); callTimeout = null; }
-
     const active = $("active-call");
     const incoming = $("incoming-call");
     if (active) { active.classList.add("hidden"); active.style.display = "none"; }
@@ -1038,7 +966,7 @@
       localStream = null;
     }
     if (peerConnection) {
-      try { peerConnection.close(); } catch (e) {}
+      peerConnection.close();
       peerConnection = null;
     }
     remoteStream = null;
@@ -1048,11 +976,10 @@
     isCaller = false;
     micEnabled = true;
     camEnabled = true;
-
-    const btnMic = $("btn-toggle-mic");
-    const btnCam = $("btn-toggle-cam");
-    if (btnMic) { btnMic.classList.remove("off"); btnMic.innerHTML = '<i class="fa-solid fa-microphone"></i>'; }
-    if (btnCam) { btnCam.classList.remove("off"); btnCam.innerHTML = '<i class="fa-solid fa-video"></i>'; }
+    $("btn-toggle-mic").classList.remove("off");
+    $("btn-toggle-cam").classList.remove("off");
+    $("btn-toggle-mic").innerHTML = '<i class="fa-solid fa-microphone"></i>';
+    $("btn-toggle-cam").innerHTML = '<i class="fa-solid fa-video"></i>';
   }
 
   function toggleMic() {
@@ -1075,19 +1002,9 @@
     $("btn-toggle-cam").innerHTML = camEnabled ? '<i class="fa-solid fa-video"></i>' : '<i class="fa-solid fa-video-slash"></i>';
   }
 
-  // ============================================================
-  // 14. NETTOYAGE
-  // ============================================================
   window.addEventListener("beforeunload", async () => {
     try { await sb.from("users").update({ is_online: false }).eq("id", myUser.id); } catch (e) {}
-    realtimeChannels.forEach(ch => { try { sb.removeChannel(ch); } catch (e) {} });
   });
 
-  // ============================================================
-  // DÉMARRAGE
-  // ============================================================
-  init().catch(err => {
-    console.error("Erreur init message.js:", err);
-  });
-
+  init();
 })();
